@@ -1,0 +1,585 @@
+/* v0.19 — White System type stack: Archivo (sans + expanded display) + IBM Plex Mono */
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700;800;900&family=Archivo+Black&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap');
+
+/* OffBit — boot-cycle + CRT analog headers (self-hosted). */
+@font-face {
+  font-family: 'OffBit 101Bold';
+  src: url('/fonts/OffBit-101Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OffBit Dot';
+  src: url('/fonts/OffBit-Dot.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OffBit Dot';
+  src: url('/fonts/OffBit-DotBold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OffBit';
+  src: url('/fonts/OffBit-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* v0.12 — Sanctuary Descent active: hide all DOM chrome (header, footer,
+   main content, HUD, theme toggle, floating cluster) so only the persistent
+   PhotonHologramScene canvas and the descent overlay are visible. The canvas
+   at z-0 keeps rendering through the descent. The 3D SVG mark is retired from
+   the world scene — the 2D mark remains only in the nav and favicon. */
+html[data-descent-active='true'] main,
+html[data-descent-active='true'] header,
+html[data-descent-active='true'] footer,
+html[data-descent-active='true'] nav,
+html[data-descent-active='true'] [data-hud-reticle],
+html[data-descent-active='true'] [data-hud-timecode],
+html[data-descent-active='true'] [data-floating-cluster],
+html[data-descent-active='true'] [data-section-cta],
+html[data-descent-active='true'] [data-persistent-orb-cursor],
+html[data-descent-active='true'] [data-section-backdrop-video] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 700ms ease 400ms;
+}
+/* Catch-all: also hide any fixed positioned element that isn't the descent overlay or the canvas root */
+html[data-descent-active='true'] body > *:not([data-sanctuary-descent]):not([data-persistent-world]):not(canvas):not(script):not(style) {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 500ms ease;
+}
+/* During fade-out of the descent, re-reveal the page chrome smoothly */
+html[data-descent-active='fading'] main,
+html[data-descent-active='fading'] header,
+html[data-descent-active='fading'] footer,
+html[data-descent-active='fading'] nav,
+html[data-descent-active='fading'] [data-hud-reticle],
+html[data-descent-active='fading'] [data-hud-timecode],
+html[data-descent-active='fading'] [data-floating-cluster],
+html[data-descent-active='fading'] [data-section-cta],
+html[data-descent-active='fading'] [data-persistent-orb-cursor],
+html[data-descent-active='fading'] [data-section-backdrop-video],
+html[data-descent-active='fading'] body > *:not([data-sanctuary-descent]):not([data-persistent-world]):not(canvas):not(script):not(style) {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 900ms ease;
+}
+
+:root {
+  /* v0.19 — White System (default light) */
+  --bg: #FFFFFF;
+  --void: #FFFFFF;
+  --surface: #FFFFFF;
+  --ink: #1E1E1E;
+  --bone: #1E1E1E;
+  --mid: #2B2B2B;
+  --substrate: #2B2B2B;
+  --ash: rgba(30, 30, 30, 0.62);
+  --faint: rgba(30, 30, 30, 0.40);
+  --accent: #0333FF;
+  --indigo: #0333FF;
+  --lavender: #B3B2DA;
+  --whisper: rgba(43, 43, 43, 0.12);
+  --whisper-2: rgba(43, 43, 43, 0.24);
+  --glass-border: rgba(255, 255, 255, 0.45);
+  --glass-shadow: 0 18px 60px rgba(11, 13, 16, 0.10);
+  --hairline: rgba(30, 30, 30, 0.12);
+  /* Type stack — Helvetica Neue retina display throughout */
+  --font-display: 'Helvetica Neue', 'HelveticaNeue', Helvetica, -apple-system, BlinkMacSystemFont, Inter, Arial, sans-serif;
+  --font-sans: 'Helvetica Neue', 'HelveticaNeue', Helvetica, -apple-system, BlinkMacSystemFont, Inter, Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+.dark {
+  /* v0.19 — White System applies universally; .dark now maps to the same
+     white field so /world and flat routes both inherit the White System.
+     The old dark firmament (#0B0D10) is retired to align with the two
+     reference HTMLs (Specimen Lens + Kansas Living Veil). */
+  --bg: #FFFFFF;
+  --void: #FFFFFF;
+  --surface: #FFFFFF;
+  --ink: #1E1E1E;
+  --bone: #1E1E1E;
+  --mid: #2B2B2B;
+  --substrate: #2B2B2B;
+  --ash: rgba(30, 30, 30, 0.62);
+  --faint: rgba(30, 30, 30, 0.40);
+  --accent: #0333FF;
+  --indigo: #0333FF;
+  --lavender: #B3B2DA;
+  --whisper: rgba(43, 43, 43, 0.12);
+  --whisper-2: rgba(43, 43, 43, 0.24);
+  --glass-border: rgba(30, 30, 30, 0.08);
+  --glass-shadow: 0 18px 60px rgba(30, 30, 30, 0.08);
+  --hairline: rgba(30, 30, 30, 0.10);
+}
+
+* { box-sizing: border-box; }
+html, body { padding: 0; margin: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.55;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  min-height: 100vh;
+  transition: background-color 0.7s ease, color 0.7s ease;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.22em;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+
+.btn-label {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.hero-display {
+  font-family: var(--font-display);
+  font-size: clamp(56px, 7vw, 96px);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  font-stretch: 125%; /* Archivo variable expansion — falls back gracefully */
+}
+
+.section-display {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 4.5vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+  font-stretch: 120%;
+}
+
+/* Retina spatial-OS frosted glass — visionOS-style translucent white,
+   backdrop blur, circular/pill radii. White System palette (graphite ink,
+   electric indigo, lavender wash) carried through the tint, not the v0.19
+   flat paper-sheet treatment. */
+.glass {
+  position: relative;
+  isolation: isolate;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(32px) saturate(180%) brightness(1.02);
+  -webkit-backdrop-filter: blur(32px) saturate(180%) brightness(1.02);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(43, 43, 43, 0.06),
+    0 24px 48px -28px rgba(30, 30, 30, 0.22),
+    0 2px 6px -3px rgba(179, 178, 218, 0.35);
+  border-radius: 24px;
+  overflow: hidden;
+}
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 45%, rgba(179,178,218,0.10) 100%);
+  pointer-events: none;
+  z-index: 1;
+  mix-blend-mode: overlay;
+}
+.glass > * { position: relative; z-index: 4; }
+
+.dark .glass {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(32px) saturate(180%) brightness(1.02);
+  -webkit-backdrop-filter: blur(32px) saturate(180%) brightness(1.02);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(43, 43, 43, 0.06),
+    0 24px 48px -28px rgba(30, 30, 30, 0.22),
+    0 2px 6px -3px rgba(179, 178, 218, 0.35);
+}
+
+@keyframes glass-sweep {
+  0%   { left: -120%; }
+  100% { left: 220%;  }
+}
+@media (prefers-reduced-motion: reduce) { .glass::after { animation: none; opacity: 0; } }
+
+.glass-tight {
+  position: relative;
+  isolation: isolate;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(28px) saturate(180%) brightness(1.02);
+  -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.02);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 12px 28px -18px rgba(30, 30, 30, 0.22),
+    0 0 0 1px rgba(179, 178, 218, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.glass-tight::before {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 50%);
+  pointer-events: none; z-index: 1; mix-blend-mode: overlay;
+}
+.glass-tight > * { position: relative; z-index: 4; }
+
+.dark .glass-tight {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(28px) saturate(180%) brightness(1.02);
+  -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.02);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 2px;
+  background: var(--indigo);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+  border: 1px solid var(--indigo);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(3, 51, 255, 0.16); }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 2px;
+  background: #FFFFFF;
+  color: var(--bone);
+  border: 1px solid var(--whisper-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.btn-ghost:hover { background: rgba(30, 30, 30, 0.03); border-color: var(--bone); }
+.dark .btn-ghost:hover { background: rgba(30, 30, 30, 0.03); border-color: var(--bone); }
+
+.lavender-wash {
+  /* v0.19 — Turrell lavender veil, 5-10% only, over white field */
+  background-image: radial-gradient(95% 68% at 50% 26%, rgba(179, 178, 218, 0.09), transparent 72%),
+                    radial-gradient(60% 45% at 22% 82%, rgba(179, 178, 218, 0.05), transparent 74%);
+}
+
+.signal-dot {
+  display: inline-block;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--indigo);
+  box-shadow: 0 0 0 2px rgba(3, 51, 255, 0.12);
+}
+
+.hairline { border-color: var(--hairline) !important; }
+
+::selection { background: rgba(3, 51, 255, 0.20); color: var(--ink); }
+
+/* Soft mask so the underwater canvas fades into copy below */
+.canvas-fade-mask {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
+}
+
+/* Reduce motion safety */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* v0.5 spatialOS overrides ----------------------------------------------- */
+
+/* v0.19c — Flat routes get the white paper field; /world scoping is set
+   on the <html> element by the world route. Body was previously forced
+   transparent to reveal a persistent 3D backdrop; that backdrop no
+   longer exists on flat routes so body must paint the paper. */
+html, body {
+  background: #FFFFFF;
+}
+.dark body {
+  background: #FFFFFF;
+  color: var(--bone);
+}
+html[data-route="world"] body,
+body[data-route="world"] {
+  background: transparent;
+}
+
+/* Inputs used inside the inline join card — White System */
+.join-input {
+  background: #FFFFFF;
+  border: 1px solid var(--whisper-2);
+  color: var(--bone);
+  padding: 12px 14px;
+  border-radius: 2px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.join-input::placeholder { color: var(--faint); }
+.join-input:focus {
+  border-color: var(--indigo);
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(3, 51, 255, 0.08);
+}
+.join-input[type="checkbox"] { width: 18px; height: 18px; padding: 0; }
+
+/* v0.19 — ghost button stays on white field even in .dark scope */
+.dark .btn-ghost {
+  color: var(--bone);
+  border-color: var(--whisper-2);
+  background: #FFFFFF;
+}
+.dark .btn-ghost:hover { background: rgba(30, 30, 30, 0.03); border-color: var(--bone); }
+
+/* v0.19c — page canvas is white paper, not the browser dark canvas. */
+html.dark { color-scheme: light; background: #FFFFFF; }
+html { background: #FFFFFF; }
+
+/* v0.9 climax-pin — gives the campus reveal extra runway so the camera holds */
+.climax-pin {
+  min-height: 200vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* ============================================================
+   ROUTE PAGE STYLES — v15 scaffold
+   ============================================================ */
+.route-page { max-width: 1200px; margin: 0 auto; padding: 160px 32px 120px; min-height: 100vh; color: var(--bone); }
+.route-hero { margin-bottom: 64px; max-width: 800px; }
+.route-eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ash); margin-bottom: 18px; }
+.route-title { font-family: var(--font-display); font-size: 56px; font-weight: 700; line-height: 1.05; color: var(--bone); margin-bottom: 24px; letter-spacing: -0.02em; font-stretch: 120%; }
+.route-subtitle { font-size: 21px; line-height: 1.5; color: var(--ash); font-weight: 400; }
+.route-body { display: flex; flex-direction: column; gap: 32px; }
+.route-body h2 { font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--bone); margin-top: 32px; margin-bottom: 16px; letter-spacing: -0.01em; font-stretch: 115%; }
+.route-body h3 { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--bone); margin-top: 24px; margin-bottom: 12px; }
+.route-body p { font-size: 17px; line-height: 1.7; color: var(--ash); margin-bottom: 16px; }
+.route-body ul { padding-left: 24px; margin-bottom: 16px; }
+.route-body li { font-size: 17px; line-height: 1.7; color: var(--ash); margin-bottom: 6px; }
+.route-body strong { color: var(--bone); font-weight: 600; }
+.route-cta-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 40px; }
+.route-btn { display: inline-block; padding: 14px 28px; border-radius: 2px; font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; transition: opacity 0.18s ease; }
+.route-btn-primary { background: var(--indigo); color: #fff; }
+.route-btn-secondary { background: #FFFFFF; color: var(--bone); border: 1px solid var(--whisper-2); }
+.route-btn:hover { opacity: 0.82; }
+@media (max-width: 768px) {
+  .route-page { padding: 120px 20px 80px; }
+  .route-title { font-size: 36px; }
+  .route-subtitle { font-size: 18px; }
+}
+
+/* ============================================================
+   v0.19 — WHITE SYSTEM WORLD CHROME
+   Grain, vignette, HUD architectural border, rail.
+   Applied to /world only via `.world-white` scope on <main>.
+   ============================================================ */
+
+.world-white {
+  background: var(--void);
+  color: var(--bone);
+  min-height: 100vh;
+}
+
+/* Cinematic grain — SVG turbulence, multiply blend, very low opacity */
+.world-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.038;
+  mix-blend-mode: multiply;
+  z-index: 3;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.12  0 0 0 0 0.12  0 0 0 0 0.14  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Turrell lavender veil vignette — radial wash on white field */
+.world-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    radial-gradient(95% 68% at 50% 26%, rgba(179, 178, 218, 0.10), transparent 72%),
+    radial-gradient(70% 55% at 50% 100%, rgba(179, 178, 218, 0.06), transparent 78%);
+}
+
+/* Architectural drawing border — hairline graphite frame, corner ticks */
+.world-hud {
+  position: fixed;
+  inset: 22px;
+  pointer-events: none;
+  z-index: 4;
+  border: 1px solid var(--whisper);
+  border-radius: 2px;
+}
+.world-hud::before,
+.world-hud::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--bone);
+}
+.world-hud::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+.world-hud::after  { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+/* HUD mark — top-left name */
+.hud-mark {
+  position: fixed;
+  top: 40px;
+  left: 42px;
+  z-index: 5;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  color: var(--bone);
+  text-transform: uppercase;
+  font-weight: 500;
+  pointer-events: none;
+}
+.hud-mark b { color: var(--indigo); font-weight: 500; margin: 0 4px; }
+
+/* HUD coord — top-right instrument readout */
+.hud-coord {
+  position: fixed;
+  top: 40px;
+  right: 42px;
+  z-index: 5;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.20em;
+  color: var(--ash);
+  text-align: right;
+  pointer-events: none;
+  line-height: 1.7;
+}
+.hud-coord .k { color: var(--faint); margin-right: 6px; }
+.hud-coord .v { color: var(--bone); }
+
+/* HUD foot — bottom-left instrument state */
+.hud-foot {
+  position: fixed;
+  bottom: 40px;
+  left: 42px;
+  z-index: 5;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  color: var(--bone);
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.hud-foot .idx { color: var(--indigo); margin-right: 8px; font-weight: 500; }
+
+/* HUD legend — bottom-right */
+.hud-legend {
+  position: fixed;
+  bottom: 40px;
+  right: 42px;
+  z-index: 5;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.20em;
+  color: var(--ash);
+  text-align: right;
+  pointer-events: none;
+  line-height: 1.7;
+  text-transform: uppercase;
+}
+
+/* Right-edge orb rail — numbered ticks 00..08 for 9-orb constellation */
+.world-rail {
+  position: fixed;
+  right: 42px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: auto;
+}
+.world-rail .tick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--faint);
+  padding: 6px 0;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  text-transform: uppercase;
+}
+.world-rail .tick .no { min-width: 22px; text-align: right; }
+.world-rail .tick .bar {
+  width: 18px;
+  height: 1px;
+  background: var(--whisper-2);
+  transition: background 0.2s ease, width 0.2s ease;
+}
+.world-rail .tick:hover { color: var(--bone); }
+.world-rail .tick:hover .bar { background: var(--bone); width: 26px; }
+.world-rail .tick.active { color: var(--indigo); }
+.world-rail .tick.active .bar { background: var(--indigo); width: 30px; }
+
+/* Mobile — collapse chrome */
+@media (max-width: 768px) {
+  .world-hud { inset: 12px; }
+  .hud-mark, .hud-coord, .hud-foot, .hud-legend { font-size: 9px; }
+  .hud-mark { top: 24px; left: 22px; }
+  .hud-coord { top: 24px; right: 22px; }
+  .hud-foot { bottom: 24px; left: 22px; }
+  .hud-legend { display: none; }
+  .world-rail { right: 22px; }
+  .world-rail .tick .no { min-width: 18px; }
+  .world-rail .tick .bar { width: 12px; }
+}

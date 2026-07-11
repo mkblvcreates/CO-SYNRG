@@ -1,0 +1,105 @@
+/* SectionCard — 3D-aware retina frosted glass card.
+ * Pins to viewport height; card slot positioned left/right/center.
+ * Card itself receives parallax + tilt from JS. */
+
+.sectionWrap {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 1.25rem;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.sectionWrap.wide {
+  min-height: auto;
+  padding: 6rem 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .sectionWrap { padding: 5rem 2rem; }
+}
+
+.cardSlot {
+  width: 100%;
+  max-width: 720px;
+  pointer-events: auto;
+}
+
+.cardSlot.right { margin-right: 0; margin-left: auto; max-width: 560px; }
+.cardSlot.left  { margin-right: auto; margin-left: 0;  max-width: 560px; }
+.cardSlot.center { margin: 0 auto; max-width: 920px; }
+
+@media (max-width: 768px) {
+  /* Mobile: every card full-width, stacked */
+  .cardSlot, .cardSlot.right, .cardSlot.left, .cardSlot.center {
+    margin: 0 auto;
+    max-width: 100%;
+  }
+}
+
+.parallax {
+  will-change: transform;
+  transform-style: preserve-3d;
+  transition: transform 0.08s linear;
+}
+
+.card {
+  position: relative;
+}
+
+/* Crown accent for the Act II campus card — slightly brighter chrome edge */
+.crown {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    0 0 0 1px rgba(180, 180, 255, 0.35),
+    0 24px 80px rgba(120, 140, 220, 0.25),
+    0 30px 60px -20px rgba(0, 0, 0, 0.55) !important;
+}
+
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--mid);
+  margin-bottom: 1rem;
+}
+
+.title {
+  font-size: clamp(28px, 3.4vw, 44px);
+  line-height: 1.05;
+  letter-spacing: -0.018em;
+  font-weight: 800;
+  margin: 0 0 1.25rem 0;
+  max-width: 22ch;
+}
+
+.body {
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--mid);
+}
+
+.body p { margin: 0 0 0.85rem 0; }
+.body p:last-child { margin-bottom: 0; }
+.body ul { margin: 0.5rem 0 1rem 0; padding: 0; list-style: none; }
+.body ul li {
+  padding: 0.15rem 0 0.15rem 0;
+  font-size: 14.5px;
+}
+.body ul li::before {
+  content: '—  ';
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.body .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}

@@ -1,0 +1,106 @@
+{
+  "version": "0.13",
+  "codename": "One World",
+  "passcode": "COHESION9",
+  "bootPhrase": [
+    "REGENERATIVE ECONOMICS.",
+    "RESTORATIVE SYNERGY.",
+    "EMERGE TOGETHER.",
+    "INNOVATE. FACILITATE. MANIFEST.",
+    "W·E·L ON OUR WAY TO GROWTH."
+  ],
+  "nav": {
+    "anchors": [
+      { "id": "arrival", "label": "Arrival" },
+      { "id": "spine", "label": "Operating Spine" },
+      { "id": "one-cohesion", "label": "One Cohesion" },
+      { "id": "hub", "label": "Hub" },
+      { "id": "campus", "label": "Campus" },
+      { "id": "on-ramps", "label": "On-Ramps" }
+    ]
+  },
+  "arrival": {
+    "eyebrow": "WELLNESS · CIVIC COHESION",
+    "title": "Emerge Together.",
+    "subtitle": "Restorative Humanity · Civic Innovation · Regenerative Systems",
+    "body": "A unified platform for civic wellness, collaborative research, and evidence-driven deployment that strengthens people, places, and systems."
+  },
+  "spine": {
+    "eyebrow": "INTEGRATED OPERATING SPINE",
+    "title": "Six zones. One continuous field.",
+    "subtitle": "Four-up. Two-down. Access · Restore · Learn · Build · Circulate.",
+    "principle": "We co-locate wellness, compute, culture, workforce, residency, and regenerative economics on a single deployable spine — not as bolt-ons, but as the carrier itself.",
+    "zones": [
+      { "id": "entry", "label": "Entry Threshold", "function": "Arrival, identification, first-contact", "civic": "Public welcome, trust signal" },
+      { "id": "wellness", "label": "Wellness Field", "function": "Neuro-enhancement, field protocol, regulation", "civic": "Continuum of care, public-health compatible" },
+      { "id": "community", "label": "Community Core", "function": "Gathering, civic dialogue, asset mapping", "civic": "Cultural circulation, belonging" },
+      { "id": "edutainment", "label": "Edutainment Surface", "function": "Curriculum, media, immersive learning", "civic": "Skills, mentorship, ownership pathways" },
+      { "id": "economic", "label": "Economic Interface", "function": "Stablecoin rails, regenerative economics", "civic": "Digital-asset payment infrastructure, local capital flow" },
+      { "id": "mobility", "label": "Mobility Back-End", "function": "Compute, logistics, micro-data center", "civic": "Infrastructure dignity, redeployable pattern" }
+    ],
+    "decks": [
+      { "id": "deep-labs", "label": "Deep Labs" },
+      { "id": "collab-ai", "label": "Collaborative AI" },
+      { "id": "agriculture", "label": "Agriculture Innovation · SML.PLNT" },
+      { "id": "edutainment-deck", "label": "Edutainment" }
+    ],
+    "footer": "ACCESS · RESTORE · LEARN · BUILD · CIRCULATE"
+  },
+  "oneCohesion": {
+    "eyebrow": "ONE COHESION",
+    "title": "Wellness + Civic Cohesion.",
+    "subtitle": "People First · Civic Innovation · Regenerative Systems · Evidence + Impact",
+    "purpose": "Uniting wellness, civic infrastructure, and innovation ecosystems to co-create a more just, healthy, and regenerative future for all.",
+    "pillars": [
+      { "glyph": "01-crown", "title": "People First", "body": "Continuum of care woven across daily life — not bracketed inside a clinic." },
+      { "glyph": "08-synergy", "title": "Civic Innovation", "body": "Dialogue and asset-mapping before deployment — what's already strong, mapped and amplified first." },
+      { "glyph": "07-wholeness", "title": "Regenerative Systems", "body": "Wellness, compute, culture, capital — co-located on a single deployable spine." },
+      { "glyph": "04-emergence", "title": "Evidence + Impact", "body": "Listen → pilot → measure → adapt → redeploy. Validation through operating proof." },
+      { "glyph": "03-belonging", "title": "Continuum of Care", "body": "Public-health compatible. Designed to plug into existing systems, not bypass them." },
+      { "glyph": "02-origin", "title": "Workforce, Local-First", "body": "Skills, mentorship, ownership pathways rooted in pilot ground." },
+      { "glyph": "05-return", "title": "Cultural Circulation", "body": "FACE Market — culture as a load-bearing layer of the operating spine." },
+      { "glyph": "06-blessings", "title": "SML.PLNT Agriculture", "body": "Small, modular, living — seeded across pilot ground." }
+    ],
+    "frameworks": [
+      { "n": "01", "title": "Core Carrier", "body": "The integrated operating spine that carries every program." },
+      { "n": "02", "title": "Phase 0 Pilot", "body": "Wichita, Kansas — Opportunity Zone District 1, near Hunter Health Clinic." },
+      { "n": "03", "title": "Capital Posture", "body": "Tier 1 $10.3M. $50M over 36-month rollover. Y1 GR $2.75M → Y3 GR $5.25M." },
+      { "n": "04", "title": "Innovation Stack", "body": "Deep Labs, Collaborative AI, Agriculture (SML.PLNT), Edutainment — co-located." },
+      { "n": "05", "title": "Economic + Civic Model", "body": "Regenerative economics with public-benefit alignment and stablecoin rails." },
+      { "n": "06", "title": "Strategic Dialogue", "body": "Continuous partner governance — civic, capital, scientific." }
+    ],
+    "outcomes": [
+      "TRUST", "SKILLS", "OWNERSHIP", "RESEARCH", "SCALE"
+    ],
+    "partners": [
+      { "name": "Dr. Natanya Wachtel", "org": "NSN", "domain": "Neuroscience" },
+      { "name": "Ryan Castle", "org": "Whole Health Oncology Institute", "domain": "Whole-Health" },
+      { "name": "Timothy Cox", "org": "West End CDE", "domain": "Civic Capital" },
+      { "name": "J.W. Stokes", "org": "Legacy Signal", "domain": "Communications" }
+    ]
+  },
+  "hub": {
+    "eyebrow": "HUB · PHASE 0",
+    "title": "One pilot. One ground.",
+    "subtitle": "Wichita, Kansas — Opportunity Zone District 1, near Hunter Health Clinic.",
+    "body": "A singular Synergy Hub rises as the carrier for the operating spine. Transferable pattern — designed from day one to redeploy into Detroit, Atlanta, and Africa-facing pilot ground."
+  },
+  "campus": {
+    "eyebrow": "CAMPUS",
+    "title": "Infrastructure you can stand in.",
+    "subtitle": "From one hub to a federation of pods.",
+    "body": "Wichita is the validation ground. The pattern is portable. Each pod inherits the operating spine and adapts to local civic context."
+  },
+  "onRamps": {
+    "eyebrow": "SPATIAL OS · v.2",
+    "title": "Choose your on-ramp.",
+    "cards": [
+      { "id": "whitepaper", "title": "Whitepaper", "body": "Read the architecture in full." },
+      { "id": "partnership", "title": "Partnership", "body": "Ecosystem alignment briefing." },
+      { "id": "investor", "title": "Investor Portal", "body": "Aligned-partner capital pathway." },
+      { "id": "council", "title": "Council", "body": "Civic + scientific governance circle." },
+      { "id": "wellness-pdf", "title": "Wellness + Civic Cohesion PDF", "body": "Download the dark SpatialOS v.2 deck." }
+    ],
+    "closing": "WEL + COHESION is a restorative civic infrastructure spine. It starts with wellness and dialogue, validates through research and operating proof, and grows through regenerative economics, community trust, and disciplined capital deployment."
+  }
+}
