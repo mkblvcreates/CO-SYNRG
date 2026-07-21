@@ -119,7 +119,7 @@ export function WorldCardOverlayV17() {
               }}
             >
               <a
-                href={panel.flatRoute}
+                href="/standard/"
                 style={{
                   fontFamily: HELV,
                   fontWeight: 500,
@@ -129,7 +129,7 @@ export function WorldCardOverlayV17() {
                   textDecoration: 'none',
                 }}
               >
-                Flat fallback · {panel.flatRoute}
+                Standard Web Experience
               </a>
               <button
                 onClick={() => setActiveCard(null)}

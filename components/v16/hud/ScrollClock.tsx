@@ -1,11 +1,19 @@
 /**
- * COHESION SYNERGY v0.16 — ScrollClock
+ * COHESION SYNERGY v0.25 — ScrollClock
  *
- * Master scroll-as-clock. GSAP timeline + ScrollTrigger scrubs the
- * world store's `progress` 0..1. Uses Lenis if available for smoothness.
+ * Drives the intro journey (nine sigils → proof architecture → full-
+ * building beauty shot) from real scroll, via GSAP ScrollTrigger + Lenis
+ * scrubbing the world store's `progress`. Only active during `phase ===
+ * 'intro'` — once the journey reaches EXPLORATION_PROGRESS and phase
+ * flips to 'exploration', this effect's cleanup tears the ScrollTrigger
+ * down, so scroll stops touching `progress` and SpatialNavV17's clicks
+ * become the sole driver again, exactly as they were before this journey
+ * existed.
  *
- * Pins /world while the scroll proxy drives the timeline. Scroll target
- * is the full document height — a tall invisible spacer mounted by /world.
+ * `#world-scroll-proxy` (mounted by app/world/page.tsx) only needs to
+ * span the intro's own scrollable length — its own 0..1 ScrollTrigger
+ * progress is remapped onto the store's [0, EXPLORATION_PROGRESS] range,
+ * not the full 0..1 axis.
  */
 'use client';
 import { useEffect } from 'react';
@@ -13,6 +21,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
 import Lenis from 'lenis';
 import { useWorld } from '@/lib/v16/store';
+import { EXPLORATION_PROGRESS } from '@/lib/v16/perspectives';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
@@ -25,8 +34,7 @@ export function ScrollClock() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (phase !== 'intro' && phase !== 'exploration' && phase !== 'focused_card' && phase !== 'cta')
-      return;
+    if (phase !== 'intro') return;
 
     const lenis = new Lenis({
       duration: 1.2,
@@ -48,11 +56,16 @@ export function ScrollClock() {
       end: 'bottom bottom',
       scrub: 0.6,
       onUpdate: (self) => {
-        setProgress(self.progress);
-        const st = useWorld.getState();
-        if (st.phase === 'intro' && self.progress > 0.02) setPhase('exploration');
-        if (st.phase === 'exploration' && self.progress > 0.98 && !st.activeCard) {
-          // user has reached the end naturally — stay in exploration; credits is explicit
+        const mapped = self.progress * EXPLORATION_PROGRESS;
+        // Scrub easing lags the raw scroll, so the final onUpdate before
+        // teardown can land fractionally short — snap to the exploration
+        // start on handoff so the camera settles exactly on the arrival
+        // beat rather than freezing mid-transition.
+        if (mapped >= EXPLORATION_PROGRESS - 0.004) {
+          setProgress(EXPLORATION_PROGRESS);
+          setPhase('exploration');
+        } else {
+          setProgress(mapped);
         }
       },
     });

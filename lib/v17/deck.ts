@@ -27,6 +27,8 @@ export interface DeckTile {
 export interface DeckStat {
   amount: string;
   label: string;
+  /** optional projection copy — renders the card as a click-to-expand disclosure */
+  detail?: string;
 }
 
 export interface DeckList {
@@ -222,10 +224,16 @@ const capitalSpinePanel: DeckPanel = {
   subhead:
     'A staged, civic-compatible capital sequence anchored to a transferable pilot. Numbers below are pilot-stage planning figures, not commitments.',
   stats: [
-    { amount: '$10.3M', label: 'Pilot Capital Stack' },
-    { amount: '$50.0M', label: 'Phase 1 Build-Out Target' },
-    { amount: '$2.75M', label: 'Phase 0 Origination Cost' },
-    { amount: '$5.25M', label: 'Civic + Philanthropic Lane' },
+    { amount: '$20M', label: 'Catalytic Impact Investment Frame' },
+    { amount: '$10M', label: 'Operating Credit Pathway' },
+    { amount: '$10M', label: 'Revolving Community Loan Pool' },
+    { amount: '5-YR', label: 'Pro Forma Planning Horizon' },
+    {
+      amount: '$350M',
+      label: 'Catalytic Impact Reference',
+      detail:
+        'The 5-YR pro forma horizon projects toward this catalytic impact reference — sized for compatibility across 10 thematic hubs, spanning philanthropic, private, and civic capital systems alongside infrastructure incubator projects as the measured impact.',
+    },
   ],
   tiles: [
     {

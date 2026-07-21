@@ -112,12 +112,19 @@ export class WaterSystem {
   private matNormal: THREE.ShaderMaterial;
   private accumulator = 0;
   private fixedDt = 1 / 60;
-  private damping = 0.996;
+  private damping: number;
   private amp = 18.0;
   disposed = false;
 
-  constructor(quality: WaterQualityKey = 'sim_256') {
+  /**
+   * @param damping Wave-equation energy retention per fixed step (0..1).
+   *   Higher = ripples travel farther and last longer before dying out —
+   *   real simulated motion reaching toward the horizon, not a shader
+   *   trick. Default 0.996 matches the original calm /world tuning.
+   */
+  constructor(quality: WaterQualityKey = 'sim_256', damping = 0.996) {
     this.quality = quality;
+    this.damping = damping;
     this.res = QUALITY_RES[quality] || 256;
     this.prev = makeRT(this.res);
     this.curr = makeRT(this.res);

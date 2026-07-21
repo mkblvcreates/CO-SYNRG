@@ -43,7 +43,11 @@ class GLBErrorBoundary extends Component<
 }
 
 function InnerMark({ pulse, speed }: { pulse: boolean; speed: number }) {
-  const { scene } = useGLTF(GLB_URL);
+  const { scene: cachedScene } = useGLTF(GLB_URL);
+  // useGLTF caches ONE scene object per URL and <primitive> re-parents it —
+  // multiple simultaneous mounts (header chip, menu center, hero) would
+  // steal the mesh from each other. Every instance renders its own clone.
+  const scene = useMemo(() => cachedScene.clone(true), [cachedScene]);
   const groupRef = useRef<THREE.Group>(null!);
 
   const chromeMat = useMemo(
@@ -197,7 +201,7 @@ export function HeaderCoMarkV17({
       >
         <ambientLight intensity={0.55} />
         <directionalLight position={[2.5, 3, 2.5]} intensity={1.4} color="#B3B2DA" />
-        <directionalLight position={[-2, -1, -2]} intensity={0.55} color="#0333FF" />
+        <directionalLight position={[-2, -1, -2]} intensity={1.35} color="#0333FF" />
         <GLBErrorBoundary fallback={<FallbackMark pulse={pulse} speed={speed} />}>
           <Suspense fallback={<FallbackMark pulse={pulse} speed={speed} />}>
             <InnerMark pulse={pulse} speed={speed} />

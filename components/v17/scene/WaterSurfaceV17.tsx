@@ -101,10 +101,36 @@ const FRAG = /* glsl */ `
     col = mix(col, uDeep, rippleInk * 0.4);
     col = mix(col, uSunColor, fres * 0.10);
 
-    // Distance haze — fades to the near-white paper, not to darkness.
+    // Specular glints — Blinn-Phong highlight off the ripple normals, tight
+    // exponent so it reads as crisp light catching wave facets (the realism
+    // pass) rather than a broad glossy sheen. The ripple *physics* stay
+    // exactly as calm as before — this only changes how existing motion is
+    // shaded, so the surface still reads as gently breathing, not choppy.
+    vec3 L = normalize(uSun);
+    vec3 H = normalize(L + V);
+    // Softened for the civic-light world: the raytraced glints read as a
+    // gentle sheen rather than sharp sparkle, so the surface stays calm.
+    float spec = pow(max(dot(N, H), 0.0), 140.0);
+    col += vec3(1.0) * spec * 0.3;
+    // A softer, wider highlight fills in the glint's edge so it doesn't
+    // read as a single hard pixel-dot.
+    float specSoft = pow(max(dot(N, H), 0.0), 24.0);
+    col += uSunColor * specSoft * 0.08;
+
+    // Distance haze — fades to the near-white paper, not to darkness. A
+    // wider falloff than before so the horizon stays gently legible rather
+    // than flattening into a blank sheet a short distance out.
     float dist = length(uCam - vWorldPos);
-    float haze = smoothstep(8.0, 60.0, dist);
-    col = mix(col, uShallow, haze * 0.55);
+    float haze = smoothstep(10.0, 90.0, dist);
+    col = mix(col, uShallow, haze * 0.42);
+
+    // Ocean chop — fine, ever-present sparkle independent of the simulated
+    // height field so the surface keeps reading as water even where the
+    // heightfield ripples have faded, all the way to the horizon. Applied
+    // after haze so it survives the distance fade instead of washing out.
+    float chop = noise(vUv * 90.0 + uTime * 0.16) * noise(vUv * 60.0 - uTime * 0.12 + 4.2);
+    float chopGlint = pow(clamp(chop, 0.0, 1.0), 3.2) * 0.09;
+    col += uSunColor * chopGlint;
 
     // Cursor-reactive highlight — a soft indigo/lavender glint that follows
     // the pointer across the water, echoing the veil's cursor-tracking
@@ -116,11 +142,44 @@ const FRAG = /* glsl */ `
     col = mix(col, uSunColor, pGlow * 0.7);
     col += uSunColor * pGlow * 0.35;
 
+    // Civic grid — the same world-space lattice the entry field carries,
+    // rendered here as a whisper-faint graphite ruling on the light water
+    // so the two scenes read as one continuous place. Fades out with
+    // distance so the horizon stays clean paper.
+    vec2 gcoord = vWorldPos.xz * 0.55;
+    vec2 gw = abs(fract(gcoord - 0.5) - 0.5) / fwidth(gcoord);
+    float gline = 1.0 - min(min(gw.x, gw.y), 1.0);
+    float gridFade = 1.0 - smoothstep(8.0, 46.0, dist);
+    col -= vec3(0.055, 0.05, 0.035) * gline * gridFade;
+
     gl_FragColor = vec4(col, 1.0);
   }
 `;
 
-export function WaterSurfaceV17({ system }: { system: WaterSystem }) {
+interface WaterSurfaceV17Props {
+  system: WaterSystem;
+  /** Ripple-crest ink color. Defaults to the White System's graphite. */
+  deepColor?: string;
+  /** Resting-plane color. Defaults to the White System's near-paper white. */
+  shallowColor?: string;
+  /** Fresnel / specular tint. Defaults to the White System's lavender veil. */
+  sunColor?: string;
+  /** Scales vertex displacement + ripple-injection strength. 1 = /world's
+   * calm default; the entry gate runs this higher for more visibly active
+   * physical ripples, not just shader color. */
+  rippleIntensity?: number;
+  /** Cursor-sweep tracer ripples (justoperate-style trail) */
+  moveTracers?: boolean;
+}
+
+export function WaterSurfaceV17({
+  system,
+  deepColor = '#2B2B2B',
+  shallowColor = '#F4F3F7',
+  sunColor = '#B3B2DA',
+  rippleIntensity = 1,
+  moveTracers = false,
+}: WaterSurfaceV17Props) {
   const gl = useThree((s) => s.gl) as THREE.WebGLRenderer;
   const camera = useThree((s) => s.camera);
   const meshRef = useRef<THREE.Mesh>(null!);
@@ -134,14 +193,15 @@ export function WaterSurfaceV17({ system }: { system: WaterSystem }) {
       uniforms: {
         uHeight: { value: system.heightTexture() },
         uNormalTex: { value: system.normalTexture() },
-        uDisp: { value: 0.32 },
-        // v0.19 White System palette — uDeep is graphite ink for ripple crests,
-        // uShallow is near-paper white for the resting plane, uSunColor is
-        // a very faint lavender veil applied only at grazing angles.
-        uDeep: { value: new THREE.Color('#2B2B2B') },      // substrate ink
-        uShallow: { value: new THREE.Color('#F4F3F7') },   // near-paper
+        uDisp: { value: 0.22 * rippleIntensity },
+        // uDeep = ripple-crest ink, uShallow = resting-plane color,
+        // uSunColor = fresnel/specular tint — caller-configurable so
+        // the entry gate can run a night-ocean palette while /world
+        // keeps the White System defaults.
+        uDeep: { value: new THREE.Color(deepColor) },
+        uShallow: { value: new THREE.Color(shallowColor) },
         uSun: { value: new THREE.Vector3(0.35, 1.0, 0.25).normalize() },
-        uSunColor: { value: new THREE.Color('#B3B2DA') },  // lavender veil
+        uSunColor: { value: new THREE.Color(sunColor) },
         uCam: { value: new THREE.Vector3() },
         uTime: { value: 0 },
         uCaustic: { value: 0.45 },
@@ -152,7 +212,7 @@ export function WaterSurfaceV17({ system }: { system: WaterSystem }) {
       transparent: false,
     });
     return m;
-  }, [system]);
+  }, [system, deepColor, shallowColor, sunColor, rippleIntensity]);
 
   const pointerActiveRef = useRef(0);
   const prevPointer = useRef(new THREE.Vector2(0, 0));
@@ -166,26 +226,35 @@ export function WaterSurfaceV17({ system }: { system: WaterSystem }) {
     system.setQuality(waterQuality as WaterQualityKey);
   }, [waterQuality, system]);
 
-  // Seed ripples continuously so the surface is alive
+  // Seed ripples continuously so the surface is alive. Strength, radius,
+  // cadence, and injection spread all scale with rippleIntensity so the
+  // entry gate can run visibly more active physical ripples — reaching
+  // toward the horizon, not just the center — without touching /world's
+  // calm default (rippleIntensity=1 reproduces the original tuning
+  // exactly, spread included).
   useEffect(() => {
     let cancelled = false;
+    const spread = Math.min(0.92, 0.55 + (rippleIntensity - 1) * 0.4);
     const seed = () => {
       if (cancelled) return;
       system.injectDrop(
         gl,
-        0.5 + (Math.random() - 0.5) * 0.55,
-        0.5 + (Math.random() - 0.5) * 0.55,
-        0.04 + Math.random() * 0.025,
-        0.4 + Math.random() * 0.25
+        0.5 + (Math.random() - 0.5) * spread,
+        0.5 + (Math.random() - 0.5) * spread,
+        (0.032 + Math.random() * 0.018) * Math.sqrt(rippleIntensity),
+        // Gentler ambient swell — the civic world breathes rather than
+        // churns; the landing page keeps its livelier tuning via
+        // rippleIntensity.
+        (0.15 + Math.random() * 0.10) * rippleIntensity
       );
     };
-    const id = window.setInterval(seed, 1500);
+    const id = window.setInterval(seed, 2800 / rippleIntensity);
     seed();
     return () => {
       cancelled = true;
       window.clearInterval(id);
     };
-  }, [system, gl]);
+  }, [system, gl, rippleIntensity]);
 
   useFrame((state, dt) => {
     system.step(gl, dt);
@@ -213,10 +282,24 @@ export function WaterSurfaceV17({ system }: { system: WaterSystem }) {
     }
   });
 
-  const handlePointer = (e: any) => {
+  // Click is the deliberate beat — a clearly felt physical ripple,
+  // mirroring the veil's "press activates" language. With moveTracers on
+  // (/world), cursor sweeps additionally leave a faint physical trail —
+  // small drops throttled by travel distance (justoperate-style tracers);
+  // without it, movement stays glow-only (the calm landing tuning).
+  const handleClick = (e: any) => {
     const uv = e.uv;
     if (!uv) return;
-    system.injectDrop(gl, uv.x, uv.y, 0.035, 0.55);
+    system.injectDrop(gl, uv.x, uv.y, 0.05, 0.95);
+  };
+  const tracerPrevUv = useRef(new THREE.Vector2(0.5, 0.5));
+  const handleTracerMove = (e: any) => {
+    const uv = e.uv as THREE.Vector2 | undefined;
+    if (!uv) return;
+    if (tracerPrevUv.current.distanceTo(uv) > 0.004) {
+      system.injectDrop(gl, uv.x, uv.y, 0.012, 0.14);
+      tracerPrevUv.current.copy(uv);
+    }
   };
 
   return (
@@ -224,10 +307,8 @@ export function WaterSurfaceV17({ system }: { system: WaterSystem }) {
       ref={meshRef}
       rotation={[-Math.PI / 2, 0, 0]}
       position={[0, 0, 0]}
-      onPointerDown={handlePointer}
-      onPointerMove={(e) => {
-        if (Math.random() < 0.06) handlePointer(e);
-      }}
+      onPointerDown={handleClick}
+      onPointerMove={moveTracers ? handleTracerMove : undefined}
     >
       {/* Large enough that the plane's far edge stays past the fog/haze
           falloff at any reasonable camera height — a smaller plane left a

@@ -1,11 +1,17 @@
 /**
- * COHESION SYNERGY v0.17 — Caustic Floor
+ * COHESION SYNERGY v0.28 — Caustic Floor (landing page only)
  *
- * A horizontal disc beneath the pod campus that receives projected
- * caustic light. The fragment shader samples the water normal texture
- * directly above and computes a caustic intensity via dual-octave
- * noise + sun-direction modulation. Acts as a soft "godrays catch"
- * surface in addition to the pod base discs.
+ * A horizontal disc beneath the water surface that receives projected
+ * caustic light, so the fluid ripple simulation reads as visibly moving
+ * light on a floor beneath it — not just a shaded surface. The fragment
+ * shader samples the water's own normal texture (dual-octave noise +
+ * sun-direction modulation) for the caustic pattern, so it's driven by
+ * the same live heightfield physics as the surface above it.
+ *
+ * Mouse-reactive: a screen-space cursor glow (same language as
+ * WaterSurfaceV17's uPointer/uPointerActive) brightens the floor near
+ * the cursor, on top of the caustic pattern already reacting indirectly
+ * through the shared ripple simulation.
  *
  * Pure WebGL2 — no postprocess pass required.
  */
@@ -34,6 +40,9 @@ const FRAG = /* glsl */ `
   uniform vec3 uCam;
   uniform float uTime;
   uniform float uIntensity;
+  uniform vec2 uRes;
+  uniform vec2 uPointer;
+  uniform float uPointerActive;
   varying vec2 vUv;
   varying vec3 vWorldPos;
 
@@ -64,13 +73,19 @@ const FRAG = /* glsl */ `
     float r = length(center) * 2.0;
     float edge = 1.0 - smoothstep(0.7, 1.0, r);
 
-    // v0.19 — White System floor. Ambient is a very light paper substrate;
+    // White System floor. Ambient is a very light paper substrate;
     // caustics stamp darker graphite bands instead of warm sun light.
     vec3 ambient = vec3(0.94, 0.93, 0.96); // near-paper substrate
-    // Caustic is subtractive against paper: darker where ripple crests
-    // focus, lighter where troughs spread. Multiply keeps floor pale.
     float ink = caustic * uIntensity * edge;
     vec3 col = ambient - uSunColor * ink * 0.32;
+
+    // Cursor-reactive glow — same screen-space language as the water
+    // surface above, so the floor visibly brightens near the pointer.
+    vec2 screenUV = gl_FragCoord.xy / uRes;
+    float pDist = distance(screenUV, uPointer);
+    float pGlow = exp(-pDist * pDist * 16.0) * uPointerActive * edge;
+    col = mix(col, uSunColor, pGlow * 0.4);
+    col += uSunColor * pGlow * 0.22;
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -78,6 +93,9 @@ const FRAG = /* glsl */ `
 
 export function CausticFloor({ system }: { system: WaterSystem }) {
   const matRef = useRef<THREE.ShaderMaterial>(null!);
+  const pointerActiveRef = useRef(0);
+  const prevPointer = useRef(new THREE.Vector2(0, 0));
+  const idleFramesRef = useRef(0);
 
   const material = useMemo(() => {
     const m = new THREE.ShaderMaterial({
@@ -85,21 +103,37 @@ export function CausticFloor({ system }: { system: WaterSystem }) {
       fragmentShader: FRAG,
       uniforms: {
         uNormalTex: { value: system.normalTexture() },
-        // v0.19 — lavender-graphite ink for caustic ripple bands, not warm sun
+        // lavender-graphite ink for caustic ripple bands, not warm sun
         uSunColor: { value: new THREE.Color('#3B3B4A') },
         uSun: { value: new THREE.Vector3(0.35, 1.0, 0.25).normalize() },
         uCam: { value: new THREE.Vector3() },
         uTime: { value: 0 },
         uIntensity: { value: 0.75 },
+        uRes: { value: new THREE.Vector2(1, 1) },
+        uPointer: { value: new THREE.Vector2(0.5, 0.5) },
+        uPointerActive: { value: 0 },
       },
     });
     return m;
   }, [system]);
 
-  useFrame((state) => {
+  useFrame((state, dt) => {
     if (matRef.current) {
       matRef.current.uniforms.uNormalTex.value = system.normalTexture();
       matRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
+
+      const size = state.size;
+      const dpr = state.viewport.dpr;
+      matRef.current.uniforms.uRes.value.set(size.width * dpr, size.height * dpr);
+      const uvX = state.pointer.x * 0.5 + 0.5;
+      const uvY = state.pointer.y * 0.5 + 0.5;
+      matRef.current.uniforms.uPointer.value.set(uvX, uvY);
+      const moved = prevPointer.current.distanceTo(state.pointer) > 0.0005;
+      prevPointer.current.copy(state.pointer);
+      idleFramesRef.current = moved ? 0 : idleFramesRef.current + 1;
+      const target = idleFramesRef.current < 90 ? 1 : 0;
+      pointerActiveRef.current += (target - pointerActiveRef.current) * Math.min(1, dt * 3);
+      matRef.current.uniforms.uPointerActive.value = pointerActiveRef.current;
     }
   });
 

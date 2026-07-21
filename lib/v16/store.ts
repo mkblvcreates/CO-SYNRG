@@ -36,6 +36,7 @@ export interface WorldState {
   waterQuality: WaterQuality;
   hasAudio: boolean;
   isTransitioning: boolean;
+  proofActive: boolean;        // proof-architecture excursion in progress
   selectedWorldPage: string | null;
   loadProgress: number;        // 0..1 asset preload progress
   enteredWorld: boolean;
@@ -48,6 +49,7 @@ export interface WorldState {
   setWaterQuality: (w: WaterQuality) => void;
   setHasAudio: (b: boolean) => void;
   setTransitioning: (b: boolean) => void;
+  setProofActive: (b: boolean) => void;
   setSelectedWorldPage: (id: string | null) => void;
   setLoadProgress: (n: number) => void;
   enterWorld: () => void;
@@ -64,6 +66,7 @@ export const useWorld = create<WorldState>((set) => ({
   waterQuality: 'sim_256',
   hasAudio: false,
   isTransitioning: false,
+  proofActive: false,
   selectedWorldPage: null,
   loadProgress: 0,
   enteredWorld: false,
@@ -83,7 +86,12 @@ export const useWorld = create<WorldState>((set) => ({
   setWaterQuality: (w) => set({ waterQuality: w }),
   setHasAudio: (b) => set({ hasAudio: b }),
   setTransitioning: (b) => set({ isTransitioning: b }),
+  setProofActive: (b) => set({ proofActive: b }),
   setSelectedWorldPage: (id) => set({ selectedWorldPage: id }),
   setLoadProgress: (n) => set({ loadProgress: clamp01(n) }),
-  enterWorld: () => set({ enteredWorld: true, phase: 'intro' }),
+  // Re-entering resets the journey clock — without this, a second visit
+  // would start the intro with progress still parked at the exploration
+  // handoff point from the previous run.
+  enterWorld: () =>
+    set({ enteredWorld: true, phase: 'intro', progress: 0, activeCard: null, proofActive: false }),
 }));

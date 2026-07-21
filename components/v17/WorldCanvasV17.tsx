@@ -5,7 +5,11 @@
  *   - WaterSystem (reused from v16 — heightfield + normals work)
  *   - QualityManager frame sampling
  *   - CameraRig (reused — beat-driven dolly)
- *   - EnvironmentV17, WaterSurfaceV17, CausticFloor, PodCampus, PhotonOrbs, HeroCoMark
+ *   - EnvironmentV17, WaterSurfaceV17, SigilRing (9 canonical), HeroCoMark
+ *
+ * v0.24 — simplified to water + mark + 9 orbiting spheres only; the
+ * underwater pod campus and its caustic floor were removed to keep the
+ * scene reading as one clean HUD/HUB formation around the mark.
  *
  * Same DOM-overlay model — content cards mount over the canvas via
  * WorldCardOverlay driven by Zustand activeCard.
@@ -19,14 +23,12 @@ import { QualityManager } from '@/components/v16/engine/QualityManager';
 import { CameraRig } from '@/components/v16/engine/CameraRig';
 import { EnvironmentV17 } from './scene/EnvironmentV17';
 import { WaterSurfaceV17 } from './scene/WaterSurfaceV17';
-import { CausticFloor } from './scene/CausticFloor';
-import { PodCampus } from './scene/PodCampus';
-import { PhotonOrbs } from './scene/PhotonOrbs';
+import { SigilField } from './scene/SigilField';
 import { HeroCoMark } from './scene/HeroCoMark';
-import { SplatField } from './scene/SplatField';
+import { BuildingStack } from './scene/BuildingStack';
 import { ColorGrade } from './scene/ColorGrade';
 import { useWorld } from '@/lib/v16/store';
-import { probeInitialWaterQuality, probeEnableSplats } from '@/lib/v16/capabilityProbe';
+import { probeInitialWaterQuality } from '@/lib/v16/capabilityProbe';
 
 function EngineLoop({
   system,
@@ -48,23 +50,26 @@ function EngineLoop({
 function CanvasContent({
   system,
   quality,
-  enableSplats,
 }: {
   system: WaterSystem;
   quality: QualityManager;
-  enableSplats: boolean;
 }) {
+  // The 3D CO-mark stays hidden through the intro journey — it belongs to
+  // the exploration scene (mark + DOM ring menu) that only exists after
+  // the sigil corridor and proof-architecture acts complete.
+  const phase = useWorld((s) => s.phase);
   return (
     <>
       <EnvironmentV17 />
       <CameraRig />
-      <PodCampus />
-      <CausticFloor system={system} />
-      <HeroCoMark />
-      <PhotonOrbs />
-      {/* v0.19: pigment splat field on white paper — desktop-only (perf budget) */}
-      {enableSplats && <SplatField count={260} />}
-      <WaterSurfaceV17 system={system} />
+      {phase !== 'intro' && <HeroCoMark />}
+      {/* 3D glyph discs and the menu glyphs never show together — the
+          corridor discs "become" the menu at handoff. In exploration the
+          scene carries no discs; RETURN lives as a static DOM button
+          (see ReturnButton in app/world/page.tsx). */}
+      {phase === 'intro' && <SigilField />}
+      <BuildingStack />
+      <WaterSurfaceV17 system={system} moveTracers />
       <EngineLoop system={system} quality={quality} />
       {/* v0.19: White System grade — no Bloom, minimal contrast + soft lavender vignette */}
       <ColorGrade />
@@ -77,7 +82,6 @@ export function WorldCanvasV17() {
   const setPhase = useWorld((s) => s.setPhase);
   const setWaterQuality = useWorld((s) => s.setWaterQuality);
   const [initialQuality] = useState<WaterQualityKey>(() => probeInitialWaterQuality());
-  const [enableSplats] = useState<boolean>(() => probeEnableSplats());
   const system = useMemo(() => new WaterSystem(initialQuality), [initialQuality]);
   const qualityMgr = useMemo(() => new QualityManager(), []);
 
@@ -130,7 +134,7 @@ export function WorldCanvasV17() {
         style={{ display: 'block', width: '100%', height: '100%' }}
       >
         <Suspense fallback={null}>
-          <CanvasContent system={system} quality={qualityMgr} enableSplats={enableSplats} />
+          <CanvasContent system={system} quality={qualityMgr} />
         </Suspense>
       </Canvas>
     </div>

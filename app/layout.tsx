@@ -2,13 +2,17 @@ import './globals.css';
 import type { Metadata } from 'next';
 import { ThemeProvider } from '@/lib/theme-context';
 import { LenisProvider } from '@/components/layout/LenisProvider';
-import { AnnouncementBar } from '@/components/layout/AnnouncementBar';
-import { GlobalNav } from '@/components/layout/GlobalNav';
-import { GlobalFooter } from '@/components/layout/GlobalFooter';
+import { HeaderNavV17 } from '@/components/v17/hud/HeaderNavV17';
 import { NotWorldRoute } from '@/components/layout/ChromeGate';
 
-// v0.20 — HoloCoMark3D (3D half-orb header mark) RETIRED site-wide.
-// The 2D co-mark.svg carries all chrome. No R3F canvas mounts in the header.
+// v0.26 — GlobalNav (old dark-navy menu), AnnouncementBar (stale Phase 0
+// bar), and GlobalFooter all retired site-wide. HeaderNavV17 — the same
+// menu /standard and /whitepaper already use — is now the one menu
+// everywhere, mounted here inside NotWorldRoute so it's automatically
+// suppressed on /, /world, /standard, /whitepaper (those either don't
+// need it or already mount their own copy, so this avoids a duplicate
+// header). The separate flat destination pages GlobalFooter used to link
+// to are gone, so there's no longer a route where the footer would render.
 
 export const metadata: Metadata = {
   title: 'COHESION SYNERGY — Wellness + Civic Cohesion',
@@ -40,13 +44,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <LenisProvider>
             {/* Flat-site chrome — suppressed on /world per v0.16 */}
             <NotWorldRoute>
-              <AnnouncementBar />
-              <GlobalNav />
+              <HeaderNavV17 context="flat" />
             </NotWorldRoute>
             <main id="main" className="relative z-10">{children}</main>
-            <NotWorldRoute>
-              <GlobalFooter />
-            </NotWorldRoute>
           </LenisProvider>
         </ThemeProvider>
       </body>

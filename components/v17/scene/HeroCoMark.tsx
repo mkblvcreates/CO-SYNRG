@@ -71,7 +71,11 @@ class GLBErrorBoundary extends Component<
 }
 
 function CoMarkInner() {
-  const { scene } = useGLTF(GLB_URL);
+  const { scene: cachedScene } = useGLTF(GLB_URL);
+  // useGLTF caches ONE scene object per URL and <primitive> re-parents it —
+  // multiple simultaneous mounts (header chip, menu center, hero) would
+  // steal the mesh from each other. Every instance renders its own clone.
+  const scene = useMemo(() => cachedScene.clone(true), [cachedScene]);
   const groupRef = useRef<THREE.Group>(null!);
   const pointerUniforms = useRef<PointerUniforms | null>(null);
   const pointerActiveRef = useRef(0);

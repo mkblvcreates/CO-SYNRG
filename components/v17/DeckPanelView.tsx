@@ -14,24 +14,13 @@
  * numeric stat labels).
  */
 'use client';
-import { motion } from 'framer-motion';
-import Link from 'next/link';
-import type { DeckPanel } from '@/lib/v17/deck';
-import { SpatialCard, ChromeHeading, TaxonomyStrip, RetinaCta } from './SpatialCard';
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import type { DeckPanel, DeckStat } from '@/lib/v17/deck';
+import { SpatialCard, ChromeHeading, TaxonomyStrip } from './SpatialCard';
 
 const HELV = '"Helvetica Neue", HelveticaNeue, Helvetica, Inter, Arial, sans-serif';
 const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
-
-/** Map deck panel id → flat sub-page route + CTA label */
-const PANEL_LINK: Record<string, { href: string; label: string } | null> = {
-  cover: null, // hero — no CTA
-  'wellness-civic': { href: '/ecosystem', label: 'Explore the Ecosystem' },
-  'strategic-scope': { href: '/architecture', label: 'View the Architecture' },
-  'capital-spine': { href: '/investor-portal', label: 'Open Investor Portal' },
-  'operating-spine': { href: '/ecosystem/synergy-hubs', label: 'Synergy Hubs' },
-  'community-benefit': { href: '/community-asset-map', label: 'Community Asset Map' },
-  'partner-readiness': { href: '/partnership', label: 'Partner Readiness' },
-};
 
 interface DeckPanelViewProps {
   panel: DeckPanel;
@@ -48,9 +37,6 @@ export function DeckPanelView({
 }: DeckPanelViewProps) {
   const compact = variant === 'overlay';
   void sectionNumber;
-
-  const link = PANEL_LINK[panel.id];
-  const showCta = !compact && link !== null && link !== undefined;
 
   return (
     <section
@@ -102,7 +88,7 @@ export function DeckPanelView({
               fontFamily: MONO,
               fontSize: compact ? 11 : 12,
               letterSpacing: '0.22em',
-              color: 'rgba(207,232,255,0.65)',
+              color: 'rgba(30,30,30,0.55)',
               textTransform: 'uppercase',
             }}
           >
@@ -148,7 +134,9 @@ export function DeckPanelView({
         </div>
       )}
 
-      {/* Stats row (Capital Spine) — retina-scale numerals */}
+      {/* Stats row (Capital Spine) — retina-scale numerals. Stats carrying
+          a `detail` (e.g. the $350M catalytic impact reference) render as
+          click-to-expand disclosures instead of bare numbers. */}
       {panel.stats && (
         <div
           style={{
@@ -158,46 +146,11 @@ export function DeckPanelView({
               : 'repeat(auto-fit, minmax(200px, 1fr))',
             gap: compact ? 14 : 20,
             marginBottom: compact ? 26 : 52,
+            alignItems: 'start',
           }}
         >
           {panel.stats.map((s, i) => (
-            <SpatialCard
-              key={s.label}
-              variant="tile"
-              delay={i * 0.05}
-              body={
-                <div style={{ textAlign: 'left' }}>
-                  <div
-                    style={{
-                      fontFamily: HELV,
-                      fontSize: compact ? 32 : 'clamp(36px, 4vw, 52px)',
-                      fontWeight: 700,
-                      letterSpacing: '-0.03em',
-                      background:
-                        'linear-gradient(180deg, #ffffff 0%, #e6f0fa 55%, #c8d5e6 100%)',
-                      WebkitBackgroundClip: 'text',
-                      WebkitTextFillColor: 'transparent',
-                      backgroundClip: 'text',
-                      lineHeight: 1,
-                      marginBottom: 12,
-                    }}
-                  >
-                    {s.amount}
-                  </div>
-                  <div
-                    style={{
-                      fontFamily: MONO,
-                      fontSize: 10,
-                      letterSpacing: '0.22em',
-                      color: 'rgba(207,232,255,0.65)',
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    {s.label}
-                  </div>
-                </div>
-              }
-            />
+            <StatCard key={s.label} stat={s} delay={i * 0.05} compact={compact} />
           ))}
         </div>
       )}
@@ -237,6 +190,26 @@ export function DeckPanelView({
           delay={0.08}
           style={{ marginBottom: compact ? 26 : 52 }}
         >
+          {!compact && (
+            // Operating-callout level diagram from the Universal Partner
+            // Deck (proof architecture page) — physical floor orientation
+            // (L4-L1 program / B1-B2 service + compute) to complement the
+            // functional zone table below.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src="/images/operating-callouts-micro-campus.jpg"
+              alt="Micro-campus level orientation diagram — L4 innovation residency, L3 R&D and Co-Labs, L2 WEL Station XR and spatial hub, L1 WEL entry and Cohesion space, B1 service and parking, B2 deep lab and micro data center"
+              style={{
+                width: '100%',
+                height: 'auto',
+                borderRadius: 16,
+                border: '1px solid rgba(43,43,43,0.10)',
+                marginTop: 8,
+                marginBottom: 28,
+                display: 'block',
+              }}
+            />
+          )}
           <div
             style={{
               display: 'grid',
@@ -336,15 +309,102 @@ export function DeckPanelView({
         />
       )}
 
-      {/* "VIEW FULL PAGE →" CTA — flat home only */}
-      {showCta && link && (
-        <div style={{ marginTop: 40, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
-          <Link href={link.href} legacyBehavior passHref>
-            <RetinaCta variant="primary">{link.label}</RetinaCta>
-          </Link>
-        </div>
-      )}
     </section>
+  );
+}
+
+function StatCard({
+  stat,
+  delay,
+  compact,
+}: {
+  stat: DeckStat;
+  delay: number;
+  compact: boolean;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const expandable = Boolean(stat.detail);
+
+  return (
+    <SpatialCard
+      variant="tile"
+      delay={delay}
+      onClick={expandable ? () => setExpanded((v) => !v) : undefined}
+      body={
+        <div style={{ textAlign: 'left' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+            <div
+              style={{
+                fontFamily: HELV,
+                fontSize: compact ? 32 : 'clamp(36px, 4vw, 52px)',
+                fontWeight: 700,
+                letterSpacing: '-0.03em',
+                background: 'linear-gradient(180deg, #1E1E1E 0%, #2B2B2B 55%, #0333FF 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+                lineHeight: 1,
+                marginBottom: 12,
+              }}
+            >
+              {stat.amount}
+            </div>
+            {expandable && (
+              <span
+                aria-hidden
+                style={{
+                  flexShrink: 0,
+                  marginTop: 8,
+                  color: '#0333FF',
+                  fontSize: 14,
+                  transform: expanded ? 'rotate(180deg)' : 'none',
+                  transition: 'transform 220ms ease',
+                }}
+              >
+                ▾
+              </span>
+            )}
+          </div>
+          <div
+            style={{
+              fontFamily: MONO,
+              fontSize: 10,
+              letterSpacing: '0.22em',
+              color: 'rgba(30,30,30,0.55)',
+              textTransform: 'uppercase',
+            }}
+          >
+            {stat.label}
+          </div>
+          <AnimatePresence initial={false}>
+            {expandable && expanded && (
+              <motion.div
+                initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                animate={{ opacity: 1, height: 'auto', marginTop: 16 }}
+                exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                style={{ overflow: 'hidden' }}
+              >
+                <p
+                  style={{
+                    margin: 0,
+                    paddingTop: 16,
+                    borderTop: '1px solid rgba(43,43,43,0.12)',
+                    fontFamily: HELV,
+                    fontSize: 13,
+                    lineHeight: 1.6,
+                    color: 'rgba(30,30,30,0.72)',
+                    fontWeight: 400,
+                  }}
+                >
+                  {stat.detail}
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      }
+    />
   );
 }
 
@@ -367,7 +427,7 @@ function ZoneRow({ zone }: { zone: { name: string; function: string } }) {
       </div>
       <div
         style={{
-          color: 'rgba(232,243,250,0.78)',
+          color: 'rgba(30,30,30,0.78)',
           lineHeight: 1.55,
           fontFamily: HELV,
           fontSize: 15,

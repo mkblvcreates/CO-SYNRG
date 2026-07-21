@@ -19,6 +19,7 @@ import { WaterSystem, WaterQualityKey } from '@/components/v16/engine/WaterSyste
 import { QualityManager } from '@/components/v16/engine/QualityManager';
 import { EnvironmentV17 } from './scene/EnvironmentV17';
 import { WaterSurfaceV17 } from './scene/WaterSurfaceV17';
+import { CausticFloor } from './scene/CausticFloor';
 import { ColorGrade } from './scene/ColorGrade';
 import { probeInitialWaterQuality } from '@/lib/v16/capabilityProbe';
 
@@ -43,7 +44,15 @@ function BackdropContent({
   return (
     <>
       <EnvironmentV17 />
-      <WaterSurfaceV17 system={system} />
+      {/* Caustic floor beneath the surface — makes the ripple simulation
+          read as visibly moving light, not just a shaded plane. Mouse-
+          reactive: brightens near the cursor, same language as the water
+          surface above. Landing page only, not /world. */}
+      <CausticFloor system={system} />
+      {/* White System water colors (default), but with more physically
+          active ripples on the landing page specifically — hashgraphvc.com's
+          level of water dynamism, kept light rather than dark/night. */}
+      <WaterSurfaceV17 system={system} rippleIntensity={1.7} />
       <EngineLoop system={system} quality={quality} />
       <ColorGrade />
     </>
@@ -52,7 +61,10 @@ function BackdropContent({
 
 export function WaterBackdrop() {
   const [initialQuality] = useState<WaterQualityKey>(() => probeInitialWaterQuality());
-  const system = useMemo(() => new WaterSystem(initialQuality), [initialQuality]);
+  // Higher damping than /world's default (0.996) — ripples travel farther
+  // and last longer, so real simulated motion reaches toward the horizon
+  // instead of dying out near the injection point.
+  const system = useMemo(() => new WaterSystem(initialQuality, 0.9985), [initialQuality]);
   const qualityMgr = useMemo(() => new QualityManager(), []);
 
   useEffect(() => {

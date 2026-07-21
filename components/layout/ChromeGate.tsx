@@ -1,10 +1,9 @@
 /**
- * COHESION SYNERGY v0.16 — ChromeGate
+ * COHESION SYNERGY v0.26 — ChromeGate
  *
- * Suppresses global flat-site chrome (AnnouncementBar, GlobalNav,
- * HoloCoMark3D, GlobalFooter, LenisProvider) on the /world route.
- * Flat routes (/, /ecosystem, /whitepaper, ...) keep their existing
- * chrome unchanged.
+ * Suppresses global flat-site chrome (HeaderNavV17) on /, /world,
+ * /standard, /whitepaper — the only routes that exist now that the
+ * separate flat destination pages have been retired.
  */
 'use client';
 import { usePathname } from 'next/navigation';
@@ -52,7 +51,8 @@ export function useIsDeckHome() {
   );
 }
 
-/** True on /standard — the Living Veil standard experience owns its chrome. */
+/** True on /standard or /whitepaper — both render StandardExperience, which
+ * owns its own chrome (HeaderNavV17 over the Living Veil). */
 export function useIsStandardRoute() {
   const pathname = usePathname();
   const [resolved, setResolved] = useState<string | null>(() => {
@@ -64,20 +64,20 @@ export function useIsStandardRoute() {
     else if (typeof window !== 'undefined') setResolved(window.location.pathname);
   }, [pathname]);
   const p = resolved || pathname || '';
-  return (
-    p === '/standard' ||
-    p === '/standard.html' ||
-    p.startsWith('/standard/') ||
-    p.endsWith('/standard.html') ||
-    p.endsWith('/standard')
-  );
+  const matchesRoute = (route: string) =>
+    p === route ||
+    p === `${route}.html` ||
+    p.startsWith(`${route}/`) ||
+    p.endsWith(`${route}.html`) ||
+    p.endsWith(route);
+  return matchesRoute('/standard') || matchesRoute('/whitepaper');
 }
 
 /**
- * v0.20 — Suppresses legacy flat chrome on /world, the EntryGate landing (/),
- * AND /standard (which mounts its own HeaderNavV17 over the Living Veil).
- * Inner flat routes (/whitepaper, /ecosystem/*, /partnership, ...) keep
- * their existing chrome.
+ * v0.23 — Suppresses legacy flat chrome on /world, the EntryGate landing (/),
+ * /standard, AND /whitepaper (the latter two both render StandardExperience,
+ * which mounts its own HeaderNavV17 over the Living Veil). Inner flat routes
+ * (/ecosystem/*, /partnership, ...) keep their existing chrome.
  */
 export function NotWorldRoute({ children }: { children: React.ReactNode }) {
   const isWorld = useIsWorldRoute();
