@@ -267,10 +267,19 @@ export function LivingVeilCanvas({
       lens.pressT = 0;
       pending = null;
     };
+    // Resting position of the lens. On a fine pointer the aperture tracks
+    // the cursor, so its rest spot barely matters. On touch there is no
+    // hover — it just sits wherever it was parked, and the dark board it
+    // reveals sat mid-viewport, directly behind the hero subhead, making
+    // dark copy unreadable. Park it low instead (a glow rising from the
+    // bottom edge), clear of the copy; touch still moves it anywhere.
+    const restX = () => W * 0.5;
+    const restY = () => (coarse ? H * 0.08 : H * 0.55);
+
     const onOut = (e: PointerEvent) => {
       if (!e.relatedTarget) {
-        lens.tx = W * 0.5;
-        lens.ty = H * 0.55;
+        lens.tx = restX();
+        lens.ty = restY();
         if (pressed) release();
       }
     };
@@ -347,8 +356,8 @@ export function LivingVeilCanvas({
     window.addEventListener('resize', size, { passive: true });
 
     size();
-    lens.x = lens.tx = W * 0.5;
-    lens.y = lens.ty = H * 0.55;
+    lens.x = lens.tx = restX();
+    lens.y = lens.ty = restY();
 
     // Paint one composed frame SYNCHRONOUSLY before handing off to rAF.
     // Waiting for the first animation frame leaves the canvas unpainted

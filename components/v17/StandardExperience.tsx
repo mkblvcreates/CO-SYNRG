@@ -95,6 +95,18 @@ function HeroBeat() {
         pointerEvents: 'none',
       }}
     >
+      {/* Mobile: a little more air under the headline so the subhead and the
+          CTA row that follows it sit lower in the frame. The veil's resting
+          aperture is separately parked below the copy on touch devices (see
+          LivingVeilCanvas), so this spacing is purely for rhythm rather than
+          having to clear a dark spot. */}
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `@media (max-width: 767px){
+  .hero-subhead{ margin-top: 64px !important; }
+}`,
+        }}
+      />
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
@@ -143,6 +155,7 @@ function HeroBeat() {
 
         {cover.subhead && (
           <p
+            className="hero-subhead"
             style={{
               marginTop: 36,
               maxWidth: 760,
