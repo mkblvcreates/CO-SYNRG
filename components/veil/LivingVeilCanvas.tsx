@@ -128,9 +128,16 @@ export function LivingVeilCanvas({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    // alpha:true so the drawing buffer starts TRANSPARENT rather than
+    // opaque black. With alpha:false the buffer paints solid black over
+    // the canvas's own `background: #B3B2DA` fallback until the first
+    // frame lands — invisible on desktop (~16ms) but a long, obvious
+    // black flash on mobile, where shader compile + GPU init are slower
+    // and iOS can throttle rAF until the page is composited/touched.
+    // The shader still writes alpha 1.0, so drawn output is unchanged.
     const gl = (canvas.getContext('webgl', {
       antialias: false,
-      alpha: false,
+      alpha: true,
       depth: false,
       stencil: false,
       powerPreference: 'high-performance',
@@ -335,11 +342,15 @@ export function LivingVeilCanvas({
     lens.x = lens.tx = W * 0.5;
     lens.y = lens.ty = H * 0.55;
 
-    if (reduce) {
-      // Single composed frame — veil with a resting center aperture.
-      lens.r = lens.r0;
-      draw();
-    } else {
+    // Paint one composed frame SYNCHRONOUSLY before handing off to rAF.
+    // Waiting for the first animation frame leaves the canvas unpainted
+    // for however long the GPU takes to get going — the source of the
+    // mobile black flash. Starting at the resting radius means that first
+    // frame is already the correct veil + centered aperture.
+    lens.r = lens.r0;
+    draw();
+
+    if (!reduce) {
       raf = requestAnimationFrame(step);
     }
 
