@@ -85,7 +85,15 @@ vec3 board(vec2 p){
 
 float aperture(vec2 p){
   vec2 d = p - uLens;
-  float va = atan(uVel.y, uVel.x);
+  // atan(y, x) is UNDEFINED per the GLSL spec when both args are 0, which
+  // is exactly the resting state at load (velocity 0,0). Desktop GPUs
+  // tend to return 0, but mobile GPUs commonly return NaN — and that NaN
+  // propagates through the rotation into the whole aperture, rendering
+  // the screen black until the first pointer move gives velocity a
+  // non-zero value. Guard the degenerate case: with no velocity there is
+  // no direction to stretch along, so the rotation is simply identity.
+  float vlen = dot(uVel, uVel);
+  float va = vlen > 1e-8 ? atan(uVel.y, uVel.x) : 0.0;
   float cs = cos(va), sn = sin(va);
   vec2 dr = vec2(cs * d.x + sn * d.y, -sn * d.x + cs * d.y);
   dr.x += uStretch * uR * 0.35;
