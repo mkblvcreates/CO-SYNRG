@@ -317,6 +317,12 @@ export function EntryGate() {
             </button>
           )}
           <Link
+            href="/lobby/"
+            style={{ ...pillGhost, textDecoration: 'none' }}
+          >
+            ENTER SPATIAL LOBBY
+          </Link>
+          <Link
             href="/standard/"
             style={worldReady ? pillGhost : { ...pillPrimary, textDecoration: 'none' }}
           >

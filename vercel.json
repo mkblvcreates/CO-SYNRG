@@ -6,5 +6,19 @@
   "outputDirectory": "out",
   "cleanUrls": false,
   "trailingSlash": true,
-  "regions": ["iad1"]
+  "regions": ["iad1"],
+  "rewrites": [
+    {
+      "source": "/lobby",
+      "destination": "https://cohesion-platform.vercel.app/lobby/index.html"
+    },
+    {
+      "source": "/lobby/",
+      "destination": "https://cohesion-platform.vercel.app/lobby/index.html"
+    },
+    {
+      "source": "/lobby/:path*",
+      "destination": "https://cohesion-platform.vercel.app/lobby/:path*"
+    }
+  ]
 }

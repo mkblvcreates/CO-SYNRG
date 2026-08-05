@@ -261,7 +261,7 @@ export function HeaderNavV17({ context }: HeaderNavV17Props) {
           {/* Context switcher */}
           {context === 'flat' ? (
             <Link
-              href="/world/"
+              href="/standard/"
               style={{
                 marginLeft: 6,
                 padding: '10px 18px',
@@ -277,7 +277,7 @@ export function HeaderNavV17({ context }: HeaderNavV17Props) {
                 textDecoration: 'none',
               }}
             >
-              Enter World
+              Learn More
             </Link>
           ) : (
             <Link
@@ -379,7 +379,7 @@ export function HeaderNavV17({ context }: HeaderNavV17Props) {
                   );
                 })}
                 <Link
-                  href={context === 'flat' ? '/world' : '/'}
+                  href={context === 'flat' ? '/standard' : '/'}
                   onClick={() => setMobileOpen(false)}
                   style={{
                     display: 'block',
@@ -398,7 +398,7 @@ export function HeaderNavV17({ context }: HeaderNavV17Props) {
                     borderRadius: 12,
                   }}
                 >
-                  {context === 'flat' ? 'Enter World' : 'Flat Deck'}
+                  {context === 'flat' ? 'Learn More' : 'Flat Deck'}
                 </Link>
               </motion.div>
             )}
