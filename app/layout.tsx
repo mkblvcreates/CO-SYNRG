@@ -1,5 +1,6 @@
 import './globals.css';
 import type { Metadata } from 'next';
+import { Analytics } from '@vercel/analytics/next';
 import { ThemeProvider } from '@/lib/theme-context';
 import { LenisProvider } from '@/components/layout/LenisProvider';
 import { HeaderNavV17 } from '@/components/v17/hud/HeaderNavV17';
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <main id="main" className="relative z-10">{children}</main>
           </LenisProvider>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
